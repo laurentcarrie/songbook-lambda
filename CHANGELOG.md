@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.51]
+
+### Added
+
+- Sharp diminished chords (A#dim..G#dim): glyphs in the sharp chord fonts (fonts/make_dim_glyphs.py) and macros in chords.tex
+
 ## [0.0.50]
 
 ### Fixed
