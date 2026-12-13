@@ -93,4 +93,19 @@ mod tests {
             ]
         );
     }
+
+    #[test]
+    fn minor_major_seventh_chords_have_a_macro_each() {
+        assert_eq!(
+            glyphs("Am7M|Bfm7M|Fsm7M"),
+            ["\\chordAmseptM", "\\chordBfmseptM", "\\chordFsmseptM"]
+        );
+        let tex = include_str!("../resources/texfiles/chords.tex");
+        for letter in 'A'..='G' {
+            for accidental in ["", "f", "s"] {
+                let name = format!("\\newcommand\\chord{letter}{accidental}mseptM{{");
+                assert!(tex.contains(&name), "{name} is missing");
+            }
+        }
+    }
 }

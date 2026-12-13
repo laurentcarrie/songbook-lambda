@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.52]
+
+### Added
+
+- Minor major seventh chords (`Am7M`): new font `songbook_minormajor.ttf` (fonts/make_minor_major_glyphs.py) and macros in chords.tex; the parser already accepted them but the build failed on the missing macro
+
 ## [0.0.51]
 
 ### Added
