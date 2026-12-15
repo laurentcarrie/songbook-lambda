@@ -331,6 +331,7 @@ mod tests {
                 tex: vec![],
                 mp3: vec![],
                 has_clicks: false,
+                verbatim_mp3: vec![],
                 has_mp3: false,
             },
             info: crate::model::SongInfo {
@@ -410,6 +411,7 @@ mod tests {
                 tex: vec![],
                 mp3: vec![],
                 has_clicks: false,
+                verbatim_mp3: vec![],
                 has_mp3: false,
             },
             info: crate::model::SongInfo {

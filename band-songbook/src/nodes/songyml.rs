@@ -865,6 +865,31 @@ impl GRootNode for SongYml {
             });
         }
 
+        // Ready-made mp3 files (files.verbatim-mp3): copied as they are to
+        // ../mp3-renders/<name>-<stem>.mp3, next to the renders.
+        for declared in &self.song.files.verbatim_mp3 {
+            let stem = declared.strip_suffix(".mp3").unwrap_or(declared);
+            let src = parent_dir.join(format!("{stem}.mp3"));
+            if !self.source_exists(sandbox, &src) {
+                log::warn!(
+                    "{}: files.verbatim-mp3 lists '{declared}' but {} does not exist - ignoring",
+                    self.path.display(),
+                    src.display()
+                );
+                continue;
+            }
+            nodes.push(Box::new(Mp3::new(src.clone())));
+            let copy_path = Path::new("../mp3-renders").join(format!("{file_stem}-{stem}.mp3"));
+            nodes.push(Box::new(CopyFile::new(
+                copy_path.clone(),
+                "mp3".to_string(),
+            )));
+            edges.push(Edge {
+                nfrom: Box::new(Mp3::new(src)),
+                nto: Box::new(CopyFile::new(copy_path, "mp3".to_string())),
+            });
+        }
+
         // Mount song.mp3 if has_mp3 is true
         if self.song.files.has_mp3 {
             let song_mp3_path = parent_dir.join("song.mp3");

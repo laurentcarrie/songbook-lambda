@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.53]
+
+### Added
+
+- `files.verbatim-mp3` in song.yml: ready-made mp3 files of the song directory (e.g. `solo-playalong.mp3`), copied as they are to `mp3-renders/<song>-<name>.mp3` and listed in `world.yml`, so the apk shows a button for each
+
 ## [0.0.52]
 
 ### Added
