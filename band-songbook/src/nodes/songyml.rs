@@ -882,11 +882,11 @@ impl GRootNode for SongYml {
             let copy_path = Path::new("../mp3-renders").join(format!("{file_stem}-{stem}.mp3"));
             nodes.push(Box::new(CopyFile::new(
                 copy_path.clone(),
-                "mp3render".to_string(),
+                "mp3".to_string(),
             )));
             edges.push(Edge {
                 nfrom: Box::new(Mp3::new(src)),
-                nto: Box::new(CopyFile::new(copy_path, "mp3render".to_string())),
+                nto: Box::new(CopyFile::new(copy_path, "mp3".to_string())),
             });
         }
 
