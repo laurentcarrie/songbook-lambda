@@ -41,6 +41,10 @@ pub struct SongFiles {
     /// Audio renders (`.mp3`), synthesised from the matching `.ly`.
     #[serde(default)]
     pub mp3: Vec<String>,
+    /// Ready-made audio files (`.mp3`) of the song directory, delivered as they are (not
+    /// rendered from a `.ly`), each with its own button in the apk: e.g. `solo-playalong.mp3`.
+    #[serde(default, rename = "verbatim-mp3", alias = "verbatim_mp3")]
+    pub verbatim_mp3: Vec<String>,
     /// Whether this song has a click track (`clicks.mp3`).
     #[serde(default)]
     pub has_clicks: bool,

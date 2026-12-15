@@ -72,6 +72,13 @@ fn mp3_entries(id: &str, song: &crate::model::Song) -> Vec<Mp3Entry> {
             path: format!("mp3-renders/{id}-{stem}.mp3"),
         });
     }
+    for declared in &song.files.verbatim_mp3 {
+        let stem = declared.strip_suffix(".mp3").unwrap_or(declared);
+        out.push(Mp3Entry {
+            name: stem.to_string(),
+            path: format!("mp3-renders/{id}-{stem}.mp3"),
+        });
+    }
     out
 }
 
@@ -209,6 +216,13 @@ mod tests {
             vec!["mp3/id.mp3", "mp3-renders/id-intro.mp3", "mp3-renders/id-solo.mp3"]
         );
         assert_eq!(mp3[1].name, "intro");
+        let verbatim = song(
+            "files: {verbatim-mp3: [solo-playalong.mp3]}\ninfo: {title: Dress, author: P.J. Harvey, tempo: 96}\nstructure: []\n",
+        );
+        let entries = mp3_entries("id", &verbatim);
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].name, "solo-playalong");
+        assert_eq!(entries[0].path, "mp3-renders/id-solo-playalong.mp3");
         let book: Book = serde_yaml::from_str("name: Rock\nsongs: [a]\n").unwrap();
         let world = World {
             items: vec![
