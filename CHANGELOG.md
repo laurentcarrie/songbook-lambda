@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.54]
+
+### Added
+
+- A bar of four chords is drawn as four quarters, read left to right then top to bottom; only the first two were drawn before
+
 ## [0.0.53]
 
 ### Added

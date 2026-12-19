@@ -220,7 +220,30 @@ fn render_bar(i: usize, bar: &Bar, color: &str, out: &mut dyn Output) -> Result<
         return Ok(());
     }
 
-    if items.len() >= 2 {
+    // Four chords: the cell is cut in four, read left to right then top to bottom
+    if items.len() == 4 {
+        out.write(&format!(
+            "    \\draw[draw=black, fill={color}] (\\columnleft + {i}*\\xr, \\currentline) rectangle ++(\\xr, -\\yr);\n"
+        ))?;
+        out.write(&format!(
+            "    \\draw[draw=black] (\\columnleft + {i}*\\xr, \\currentline - 0.5*\\yr) -- ++(\\xr, 0);\n"
+        ))?;
+        out.write(&format!(
+            "    \\draw[draw=black] (\\columnleft + {i}*\\xr + 0.5*\\xr, \\currentline) -- ++(0, -\\yr);\n"
+        ))?;
+        let centers = [
+            ("0.25", "0.25"),
+            ("0.75", "0.25"),
+            ("0.25", "0.75"),
+            ("0.75", "0.75"),
+        ];
+        for (item, (x, y)) in items.iter().zip(centers) {
+            let glyph = glyph_of_baritem(item);
+            out.write(&format!(
+                "    \\node[scale=0.6] at (\\columnleft + {i}*\\xr + {x}*\\xr, \\currentline - {y}*\\yr) {{ {glyph} }};\n"
+            ))?;
+        }
+    } else if items.len() >= 2 {
         let glyphs: Vec<_> = items.iter().map(glyph_of_baritem).collect();
         // Two or more chords: draw rectangle, then position first chord up 10%, second down 10%
         let draw_cmd = format!(
@@ -744,5 +767,26 @@ mod tests {
         assert!(result.contains("\\foreach \\rep in {1,...,2}"));
         // the block adds one more pass of its 4 bars
         assert!(result.ends_with("|4"));
+    }
+}
+
+#[cfg(test)]
+mod four_chord_bar_tests {
+    use super::*;
+
+    #[test]
+    fn a_bar_of_four_chords_draws_all_four() {
+        let mut h = Handlebars::new();
+        h.register_helper("bar_rects", Box::new(bar_rects_helper));
+        let tex = h
+            .render_template(
+                "{{bar_rects row \"red\"}}",
+                &std::collections::HashMap::from([("row", "F Am/E Dm Dm7/C")]),
+            )
+            .unwrap();
+        assert_eq!(tex.matches("\\node[scale=0.6]").count(), 4);
+        for glyph in ["\\chordF", "\\chordAm", "\\chordDm", "\\chordDmsept"] {
+            assert!(tex.contains(glyph), "{glyph} is missing");
+        }
     }
 }
