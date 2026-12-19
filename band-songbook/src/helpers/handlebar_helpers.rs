@@ -231,7 +231,12 @@ fn render_bar(i: usize, bar: &Bar, color: &str, out: &mut dyn Output) -> Result<
         out.write(&format!(
             "    \\draw[draw=black] (\\columnleft + {i}*\\xr + 0.5*\\xr, \\currentline) -- ++(0, -\\yr);\n"
         ))?;
-        let centers = [("0.25", "0.25"), ("0.75", "0.25"), ("0.25", "0.75"), ("0.75", "0.75")];
+        let centers = [
+            ("0.25", "0.25"),
+            ("0.75", "0.25"),
+            ("0.25", "0.75"),
+            ("0.75", "0.75"),
+        ];
         for (item, (x, y)) in items.iter().zip(centers) {
             let glyph = glyph_of_baritem(item);
             out.write(&format!(
