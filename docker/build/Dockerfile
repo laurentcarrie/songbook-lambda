@@ -20,6 +20,7 @@ RUN if [ -n "$UBUNTU_MIRROR" ]; then \
         sed -i "s|http://archive.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g; s|http://security.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g" \
             /etc/apt/sources.list.d/ubuntu.sources; \
     fi
+RUN printf 'Acquire::Retries "10";\nAcquire::http::Timeout "60";\n' > /etc/apt/apt.conf.d/80-retries
 RUN apt-get update && apt-get install -y build-essential pkg-config libssl-dev ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
@@ -54,10 +55,18 @@ RUN if [ -n "$UBUNTU_MIRROR" ]; then \
             /etc/apt/sources.list.d/ubuntu.sources; \
     fi
 
-# Same TeX Live packages as the dev machine (the recommended ones are installed too, as there).
+# The mirror is slow (about 100 kB/s) and drops connections: retry each download, and give up on a stalled one rather
+# than hang (a failed download made apt exit 100 after 2h45 and lost everything).
+RUN printf 'Acquire::Retries "10";\nAcquire::http::Timeout "60";\nAcquire::https::Timeout "60";\n' \
+        > /etc/apt/apt.conf.d/80-retries
+
+# Same TeX Live packages as the dev machine (the recommended ones are installed too, as there). Split in two layers: the
+# biggest one (fonts-extra, 600 MB) is cached on its own, so that a failure of the rest does not download it again.
+RUN apt-get update && apt-get install -y texlive-fonts-extra texlive-fonts-extra-links \
+    && rm -rf /var/lib/apt/lists/*
 RUN apt-get update && apt-get install -y \
         texlive-base texlive-binaries texlive-extra-utils \
-        texlive-fonts-extra texlive-fonts-extra-links texlive-fonts-recommended \
+        texlive-fonts-recommended \
         texlive-latex-base texlive-latex-extra texlive-latex-recommended \
         texlive-luatex texlive-pictures texlive-plain-generic \
     && rm -rf /var/lib/apt/lists/*
