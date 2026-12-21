@@ -22,10 +22,11 @@ permissions:
 
 jobs:
   image:
-    runs-on: ubuntu-latest
-    # A build without cache downloads about 2 GB of apt packages: hours when the mirror is slow (0.0.54: cancelled at 90
-    # min). The cache is written only when the build succeeds, so the first one must be allowed to finish.
-    timeout-minutes: 300
+    # ubuntu-24.04, not -latest (26.04): there the Ubuntu archives do not resolve in the build containers, and the only
+    # mirror that did (mirrors.kernel.org) ran at ~100 kB/s: 63 min for build-essential, texlive-fonts-extra never
+    # finished in 4 h (run 50683914141, cancelled at the 300 min limit). On 24.04 the default archives work.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,16 +45,12 @@ jobs:
       # --cache-*: the apt layers are reused while their instructions do not change (the Ubuntu packages are then not
       # updated: change the Dockerfile, or delete the buildcache tag, to get the new ones).
       # --provenance=false: a plain image manifest.
-      # UBUNTU_MIRROR: on the ubuntu-26.04 runner archive.ubuntu.com, security.ubuntu.com and azure.archive.ubuntu.com
-      # do not resolve (in the build containers: "Temporary failure resolving"; on the host too: the apt installs of
-      # the other workflows crawl and fail), mirrors.kernel.org does and carries the noble and noble-security pockets.
       - name: Build and push
         run: |
           docker buildx build --provenance=false --sbom=false --push \
             --cache-from type=registry,ref=ghcr.io/laurentcarrie/songbook-build:buildcache \
             --cache-to type=registry,ref=ghcr.io/laurentcarrie/songbook-build:buildcache,mode=max \
             -f docker/build/Dockerfile \
-            --build-arg UBUNTU_MIRROR=http://mirrors.kernel.org/ubuntu \
             -t ghcr.io/laurentcarrie/songbook-build:latest \
             -t ghcr.io/laurentcarrie/songbook-build:${{ github.sha }} \
             .

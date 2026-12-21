@@ -89,7 +89,8 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # AWS CLI v2 (not in the Ubuntu 24.04 repositories).
-RUN curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip \
+# --retry-all-errors: the download answered a transient HTTP 500 once (run 50779168909).
+RUN curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip \
     && unzip -q /tmp/awscliv2.zip -d /tmp && /tmp/aws/install && rm -rf /tmp/aws /tmp/awscliv2.zip
 
 # Rust (tests and publish of this repo run in the image), same layout as the official rust image.
