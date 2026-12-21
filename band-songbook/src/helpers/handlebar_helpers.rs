@@ -321,6 +321,7 @@ fn chord_token(c: &Chord) -> String {
         Alteration::SevenSus4 => "7sus4",
         Alteration::Nine => "9",
         Alteration::MajorSeven => "M7",
+        Alteration::MajorSevenSus2 => "M7sus2",
         Alteration::Sus2 => "sus2",
         Alteration::Sus4 => "sus4",
         Alteration::Dim => "dim",

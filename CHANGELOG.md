@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.55]
+
+### Added
+
+- The chord `F7Msus2` (major seventh with a suspended second), natural, flat and sharp, with a bass note (`F7Msus2/C`): drawn as the 7M glyph followed by a small "sus2". A minor one (`Fm7Msus2`) is refused
+
 ## [0.0.54]
 
 ### Added

@@ -98,7 +98,16 @@ fn parse_item(s: &str) -> Result<BarItem, ParseError> {
         chars.next();
         if chars.peek() == Some(&'M') {
             chars.next();
-            Alteration::MajorSeven
+            // F7Msus2: the only thing that can follow the 7M
+            if chars.peek() == Some(&'s') {
+                let suffix: String = chars.by_ref().collect();
+                if suffix != "sus2" {
+                    return Err(ParseError::InvalidChord(s.to_string()));
+                }
+                Alteration::MajorSevenSus2
+            } else {
+                Alteration::MajorSeven
+            }
         } else if chars.peek() == Some(&'s') {
             // G7sus4 or G7sus: the only things that can follow the 7 starting with an s
             let suffix: String = chars.by_ref().collect();
@@ -128,6 +137,11 @@ fn parse_item(s: &str) -> Result<BarItem, ParseError> {
 
     // There is no glyph for a minor 7sus4 (Gm7sus4): it is refused, not drawn wrong
     if minor && alteration == Alteration::SevenSus4 {
+        return Err(ParseError::InvalidChord(s.to_string()));
+    }
+
+    // There is no glyph for a minor 7Msus2 (Fm7Msus2): it is refused, not drawn wrong
+    if minor && alteration == Alteration::MajorSevenSus2 {
         return Err(ParseError::InvalidChord(s.to_string()));
     }
 
@@ -213,6 +227,30 @@ pub fn parse(input: &str) -> Result<ParsedRow, ParseError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_parse_major_seventh_sus2() {
+        let result = parse("F7Msus2/C|F7M|Bf7Msus2").unwrap();
+        let chords: Vec<(Alteration, bool)> = result
+            .bars
+            .iter()
+            .flat_map(|b| b.items.iter())
+            .filter_map(|i| match i {
+                BarItem::Chord(c) => Some((c.alteration.clone(), c.bass.is_some())),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            chords,
+            [
+                (Alteration::MajorSevenSus2, true),
+                (Alteration::MajorSeven, false),
+                (Alteration::MajorSevenSus2, false)
+            ]
+        );
+        assert!(parse("Fm7Msus2").is_err());
+        assert!(parse("F7Msus4").is_err());
+    }
 
     #[test]
     fn test_parse_seventh_sus4() {

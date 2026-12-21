@@ -19,6 +19,7 @@ pub fn glyph_of_baritem(item: &BarItem) -> String {
                 Alteration::SevenSus4 => s.push_str("septsusfour"),
                 Alteration::Nine => s.push_str("nine"),
                 Alteration::MajorSeven => s.push_str("septM"),
+                Alteration::MajorSevenSus2 => s.push_str("septMsustwo"),
                 Alteration::Sus2 => s.push_str("sustwo"),
                 Alteration::Sus4 => s.push_str("susfour"),
                 Alteration::Dim => s.push_str("dim"),
@@ -92,6 +93,25 @@ mod tests {
                 "\\chordGsusfour"
             ]
         );
+    }
+
+    #[test]
+    fn major_seventh_sus2_chords_have_a_macro_each() {
+        assert_eq!(
+            glyphs("F7Msus2|Bf7Msus2|Fs7Msus2"),
+            [
+                "\\chordFseptMsustwo",
+                "\\chordBfseptMsustwo",
+                "\\chordFsseptMsustwo"
+            ]
+        );
+        let tex = include_str!("../resources/texfiles/chords.tex");
+        for letter in 'A'..='G' {
+            for accidental in ["", "f", "s"] {
+                let name = format!("\\newcommand\\chord{letter}{accidental}septMsustwo{{");
+                assert!(tex.contains(&name), "{name} is missing");
+            }
+        }
     }
 
     #[test]
