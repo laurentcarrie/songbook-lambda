@@ -16,6 +16,8 @@ pub enum Alteration {
     /// A seventh chord with a suspended fourth: G7sus4
     SevenSus4,
     MajorSeven,
+    /// A major seventh chord with a suspended second: F7Msus2
+    MajorSevenSus2,
     Nine,
     Sus2,
     Sus4,
