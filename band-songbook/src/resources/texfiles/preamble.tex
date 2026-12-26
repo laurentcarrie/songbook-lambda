@@ -300,15 +300,33 @@
 % bar: \songsylstart{first bar of the section} (before the lyrics of a section whose
 % \songwordfb match its bars) and \songsylstop. The position of each one, empty or not, goes to
 % cells.yml, under syllables:.
+% The box of a \songwordfb takes no space: the lyrics are laid out as without it.
 \newcounter{songsylbar}
 \newif\ifsongsyl
 \newsavebox{\songsylbox}
 \newcommand*{\songsylstart}[1]{\setcounter{songsylbar}{#1}\addtocounter{songsylbar}{-1}\songsyltrue}
 \newcommand*{\songsylstop}{\songsylfalse}
+% \songsylframe{text}: red background behind text which takes no space: it overflows the text a
+% little, and the box keeps the size of the text. An empty text gets a
+% small patch which takes no width
+\newsavebox{\songsylinner}
+\newcommand*{\songsylframe}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{0.6pt}%
+  \sbox{\songsylinner}{#1}%
+  \ifdim\wd\songsylinner=0pt
+    \sbox{\songsylinner}{\hspace{2pt}}%
+    \def\songsylwidth{0pt}%
+  \else
+    \def\songsylwidth{\wd\songsylinner}%
+  \fi
+  \raisebox{0pt}[\ht\songsylinner][\dp\songsylinner]{\makebox[\songsylwidth]{\hss
+    \colorbox{red!20}{\vphantom{Ay}\usebox{\songsylinner}}\hss}}%
+  \endgroup}
 \makeatletter
 % \songrecordsyl{text}: typeset text in the box and write its page position (top left, size, PDF points)
 \newcommand*{\songrecordsyl}[1]{%
-  \sbox{\songsylbox}{\fcolorbox{black}{red!20}{#1}}%
+  \sbox{\songsylbox}{\songsylframe{#1}}%
   \savepos
   \edef\songwrite{\noexpand\write\songcellsfile{%
     - bar: \thesongsylbar^^J%
@@ -327,10 +345,10 @@
 		\ifsongsyl
 			\songrecordsyl{#1}%
 		\else
-			\fcolorbox{black}{red!20}{#1}%
+			\songsylframe{#1}%
 		\fi
 	\else
-		\fcolorbox{black}{red!20}{#1}%
+		\songsylframe{#1}%
 	\fi
 }
 

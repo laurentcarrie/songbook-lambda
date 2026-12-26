@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.59]
+
+### Changed
+
+- The mark of a `\songwordfb` takes no space any more: the lyrics are laid out as without it. It is a red background which overflows the word a little, without the black frame
+
 ## [0.0.58]
 
 ### Added
