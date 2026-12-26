@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.60]
+
+### Added
+
+- The warnings of LilyPond (bar check, ...) are shown when the build of a .ly succeeds too, with their line and column
+
 ## [0.0.59]
 
 ### Changed
