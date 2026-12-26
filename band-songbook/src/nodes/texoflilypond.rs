@@ -2,6 +2,47 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use yamake::model::GNode;
 
+/// The warnings in the output of a successful lilypond run: each message with the two lines of
+/// source which lilypond prints under it. Empty when there is none. The words depend on the
+/// locale (`warning`, `avertissement`), and a message about a source line starts with its place.
+fn lilypond_warnings(stderr: &str) -> String {
+    let mut out = Vec::new();
+    let mut context = 0;
+    for line in stderr.lines() {
+        let lower = line.to_lowercase();
+        if has_source_place(line) {
+            context = 2;
+            out.push(line);
+        } else if !line.starts_with("lilypond-book:")
+            && (lower.contains("warning:") || lower.contains("avertissement"))
+        {
+            context = 0;
+            out.push(line);
+        } else if context > 0 && !line.trim().is_empty() {
+            context -= 1;
+            out.push(line);
+        } else {
+            context = 0;
+        }
+    }
+    out.join("\n")
+}
+
+/// True for a line holding `<file>.ly:<line>:<column>:` (or `.ily`)
+fn has_source_place(line: &str) -> bool {
+    [".ly:", ".ily:"].iter().any(|ext| {
+        line.match_indices(ext).any(|(i, _)| {
+            let mut parts = line[i + ext.len()..].splitn(3, ':');
+            let mut number = || {
+                parts
+                    .next()
+                    .is_some_and(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
+            };
+            number() && number()
+        })
+    })
+}
+
 /// Build node for the TeX output produced by LilyPond compilation.
 pub struct TexOfLilypond {
     pub path: PathBuf,
@@ -112,6 +153,15 @@ impl GNode for TexOfLilypond {
                     }
                     return false;
                 }
+                let warnings = lilypond_warnings(&stderr);
+                if !warnings.is_empty() {
+                    log::warn!(
+                        "lilypond warnings for {} (lytex: {}):\n{}",
+                        self.path.display(),
+                        lytex_filename,
+                        warnings
+                    );
+                }
                 true
             }
             Err(e) => {
@@ -124,5 +174,29 @@ impl GNode for TexOfLilypond {
                 false
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keeps_the_warnings_and_their_source() {
+        let stderr = "Processing `solo.ly'\nParsing...\nsolo.ly:34:132: warning: bar check failed at: 1/16\n  b'16\n      | c'4\nInterpreting music...\n";
+        assert_eq!(
+            lilypond_warnings(stderr),
+            "solo.ly:34:132: warning: bar check failed at: 1/16\n  b'16\n      | c'4"
+        );
+    }
+
+    #[test]
+    fn nothing_without_a_warning() {
+        assert_eq!(
+            lilypond_warnings(
+                "Processing `solo.ly'\nSuccess: compilation successfully completed\n"
+            ),
+            ""
+        );
     }
 }
