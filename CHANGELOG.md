@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.57]
+
+### Changed
+
+- A bar of four chords is cut in four by its two diagonals instead of four quarters; the chords are read clockwise from the left triangle: left, top, right, bottom
+
 ## [0.0.56]
 
 ### Changed
