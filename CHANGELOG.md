@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.58]
+
+### Added
+
+- `band-songbook --ticks <song dir>`: writes the song's `clicks-def.yml` from the section labels of its Audacity project (label track "ticks"). With `--create`, first makes those labels from the tempo and the number of bars, in the running Audacity (mod-script-pipe)
+
 ## [0.0.57]
 
 ### Changed

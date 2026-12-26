@@ -1,9 +1,11 @@
+mod ticks;
+
 use argh::FromArgs;
 use band_songbook::make_all_with_storage;
 use std::process::ExitCode;
 
 #[derive(FromArgs)]
-/// Build all songs in a directory
+/// Build all songs in a directory. "band-songbook --ticks <song dir> --help": clicks-def.yml from the Audacity labels
 struct Args {
     /// source directory containing song.yml files (local path or s3://bucket/prefix)
     #[argh(option, short = 's')]
@@ -46,6 +48,29 @@ async fn main() -> ExitCode {
     }
 
     env_logger::init();
+
+    // --ticks has its own options: none of the build ones is required with it
+    let command_line: Vec<String> = std::env::args().skip(1).collect();
+    if command_line.iter().any(|a| a == "--ticks") {
+        let words: Vec<&str> = command_line.iter().map(String::as_str).collect();
+        return match ticks::TicksArgs::from_args(&["band-songbook"], &words) {
+            Ok(args) => match ticks::run(args) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    ExitCode::from(1)
+                }
+            },
+            Err(exit) if exit.status.is_ok() => {
+                println!("{}", exit.output);
+                ExitCode::SUCCESS
+            }
+            Err(exit) => {
+                eprintln!("{}", exit.output);
+                ExitCode::from(1)
+            }
+        };
+    }
     let args: Args = argh::from_env();
 
     // Create sandbox directory
