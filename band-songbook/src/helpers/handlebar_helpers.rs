@@ -220,27 +220,23 @@ fn render_bar(i: usize, bar: &Bar, color: &str, out: &mut dyn Output) -> Result<
         return Ok(());
     }
 
-    // Four chords: the cell is cut in four, read left to right then top to bottom
+    // Four chords: the cell is cut in four by its two diagonals (a cross); the chords are read clockwise from the
+    // left triangle: left, top, right, bottom (the first two are in the upper-left half, as with two chords)
     if items.len() == 4 {
         out.write(&format!(
             "    \\draw[draw=black, fill={color}] (\\columnleft + {i}*\\xr, \\currentline) rectangle ++(\\xr, -\\yr);\n"
         ))?;
         out.write(&format!(
-            "    \\draw[draw=black] (\\columnleft + {i}*\\xr, \\currentline - 0.5*\\yr) -- ++(\\xr, 0);\n"
+            "    \\draw[draw=black] (\\columnleft + {i}*\\xr, \\currentline) -- ++(\\xr, -\\yr);\n"
         ))?;
         out.write(&format!(
-            "    \\draw[draw=black] (\\columnleft + {i}*\\xr + 0.5*\\xr, \\currentline) -- ++(0, -\\yr);\n"
+            "    \\draw[draw=black] (\\columnleft + {i}*\\xr + \\xr, \\currentline) -- ++(-\\xr, -\\yr);\n"
         ))?;
-        let centers = [
-            ("0.25", "0.25"),
-            ("0.75", "0.25"),
-            ("0.25", "0.75"),
-            ("0.75", "0.75"),
-        ];
+        let centers = [("0.2", "0.5"), ("0.5", "0.2"), ("0.8", "0.5"), ("0.5", "0.8")];
         for (item, (x, y)) in items.iter().zip(centers) {
             let glyph = glyph_of_baritem(item);
             out.write(&format!(
-                "    \\node[scale=0.6] at (\\columnleft + {i}*\\xr + {x}*\\xr, \\currentline - {y}*\\yr) {{ {glyph} }};\n"
+                "    \\node[scale=0.5] at (\\columnleft + {i}*\\xr + {x}*\\xr, \\currentline - {y}*\\yr) {{ {glyph} }};\n"
             ))?;
         }
     } else if items.len() >= 2 {
@@ -785,7 +781,7 @@ mod four_chord_bar_tests {
                 &std::collections::HashMap::from([("row", "F Am/E Dm Dm7/C")]),
             )
             .unwrap();
-        assert_eq!(tex.matches("\\node[scale=0.6]").count(), 4);
+        assert_eq!(tex.matches("\\node[scale=0.5]").count(), 4);
         for glyph in ["\\chordF", "\\chordAm", "\\chordDm", "\\chordDmsept"] {
             assert!(tex.contains(glyph), "{glyph} is missing");
         }
