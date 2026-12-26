@@ -47,7 +47,7 @@ def bbox(pts):
 
 def is_seven(pts):
     x0, y0, x1, y1 = bbox(pts)
-    return x0 >= 640 and 200 <= x1 - x0 <= 310 and 290 <= y1 - y0 <= 420
+    return x0 >= 640 and 200 <= x1 - x0 <= 360 and 290 <= y1 - y0 <= 470
 
 
 def build():

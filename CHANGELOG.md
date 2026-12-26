@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.56]
+
+### Changed
+
+- Sharp and flat chords: the suffix (6, 7, 7M, 9, sus2, sus, 7sus, dim, 5, m6, m7, m7M, m9) is drawn to the right of the sharp or flat sign, the size it has on the natural chord, instead of small under the sign. Fonts rebuilt with `fonts/make_accidental_seven_glyphs.py` and `fonts/make_accidental_suffix_glyphs.py`
+- 7sus chords: "sus" is the size of the "sus" of the sus chords
+
 ## [0.0.55]
 
 ### Added
