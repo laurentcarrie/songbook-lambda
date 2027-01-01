@@ -59,18 +59,18 @@ struct Section {
     first_bar: i32,
 }
 
+/// The sections with bars: a column break or a rule of the chart is not one.
 fn sections(structure: &[StructureItem]) -> Result<Vec<Section>, String> {
     let bars = barcount_map_of_structure(structure);
     let mut next = 1;
     structure
         .iter()
-        .map(|s| {
-            let title = match &s.item {
-                SectionItem::Chords(c) => c.title.clone(),
-                SectionItem::Ref(r) => r.title.clone(),
-                #[allow(unreachable_patterns)]
-                _ => s.id.clone(),
-            };
+        .filter_map(|s| match &s.item {
+            SectionItem::Chords(c) => Some((s, c.title.clone())),
+            SectionItem::Ref(r) => Some((s, r.title.clone())),
+            SectionItem::HRule(_) | SectionItem::NewColumn => None,
+        })
+        .map(|(s, title)| {
             let first_bar = next;
             next = bars.get(&s.id).ok_or_else(|| format!("section {}: cannot count its bars", s.id))?.1;
             Ok(Section { id: s.id.clone(), title, first_bar })
@@ -487,6 +487,33 @@ mod tests {
 
     fn part(id: &str, title: &str) -> Section {
         Section { id: id.to_string(), title: title.to_string(), first_bar: 1 }
+    }
+
+    #[test]
+    fn column_breaks_and_rules_are_not_sections() {
+        let yaml = r#"
+- id: intro
+  item: !Chords
+    title: intro
+    type: intro
+    section_body: null
+    rows:
+      - Am | F | x2
+- id: nc
+  item: !NewColumn
+- id: hr
+  item: !HRule 80
+- id: intro2
+  item: !Ref
+    title: intro 2
+    type: intro
+    section_body: null
+    link: intro
+"#;
+        let structure: Vec<StructureItem> = serde_yaml::from_str(yaml).unwrap();
+        let found: Vec<(String, i32)> =
+            sections(&structure).unwrap().into_iter().map(|s| (s.id, s.first_bar)).collect();
+        assert_eq!(found, [("intro".to_string(), 1), ("intro2".to_string(), 5)]);
     }
 
     #[test]
