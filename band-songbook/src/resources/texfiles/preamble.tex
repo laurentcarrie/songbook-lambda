@@ -214,7 +214,11 @@
 		#3
 	}%
 	\ifdim\ht\basecoupletprobe>0pt
-		\\[6pt]
+		% No column or page break between the title and the lyrics: the title is the first line of the paragraph, so
+		% the star alone is not enough, TeX may still break after a first line (\clubpenalty, read at the end of the
+		% paragraph: this must stay out of any group)
+		\clubpenalty=10000
+		\\*[6pt]
 		{
 			{
 					\fontsize{16pt}{16pt}\selectfont
