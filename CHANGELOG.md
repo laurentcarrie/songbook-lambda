@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.61]
+
+### Fixed
+
+- The title of a section is no longer left alone at the bottom of a column or a page: `\basecouplet` forbids the break between the title and the first line of the lyrics
+
 ## [0.0.60]
 
 ### Added
