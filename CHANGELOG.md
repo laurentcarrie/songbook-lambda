@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.62]
+
+### Fixed
+
+- `--ticks` failed on a song with a column break or a rule in its chart ("cannot count its bars"): they are not sections, they are skipped
+
 ## [0.0.61]
 
 ### Fixed
